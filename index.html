@@ -188,6 +188,32 @@
     .order{padding:9px 10px;font-size:13px;width:100%;text-align:center}
     .btn.ghost{margin:10px 0 0 0}
   }
+
+  /* Liquid glass buttons */
+  .btn.btn,.order.order,.ob .btn.btn,.btn.ghost.ghost{
+    --mx:50%;--my:0%;--sh:0;
+    position:relative;overflow:hidden;isolation:isolate;color:#fff;border:1px solid rgba(255,255,255,.22);
+    background:
+      radial-gradient(120px 60px at var(--mx) var(--my),rgba(255,255,255,calc(.10 + var(--sh)*.28)),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 40%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.10));
+    -webkit-backdrop-filter:blur(8px) saturate(190%) brightness(1.12);backdrop-filter:blur(8px) saturate(190%) brightness(1.12);
+    box-shadow:inset 1.5px 1.5px 1px -1px rgba(255,255,255,.75),inset -1.5px -1.5px 1px -1px rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.05),0 6px 20px rgba(0,0,0,.28);
+    text-shadow:0 1px 3px rgba(0,0,0,.4);
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
+  .btn.btn::before,.order.order::before{content:none}
+  .btn.btn:hover,.order.order:hover,.ob .btn.btn:hover,.btn.ghost.ghost:hover{color:#fff;border-color:rgba(255,255,255,.4);transform:translateY(-2px) scale(1.015);
+    box-shadow:inset 1.5px 1.5px 1px -1px rgba(255,255,255,.9),inset -1.5px -1.5px 1px -1px rgba(255,255,255,.6),0 10px 28px rgba(0,0,0,.35)}
+  .btn.btn:active,.order.order:active{transform:scale(.96)}
+  /* Glass order card */
+  .ob{background:linear-gradient(150deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.04) 50%,rgba(255,255,255,.09) 100%)!important;
+    -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+    border:1px solid rgba(255,255,255,.28)!important;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 0 40px rgba(255,255,255,.04),0 24px 70px rgba(0,0,0,.5)!important}
+  .ob input{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:16px!important;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .ob input:focus{border-color:rgba(255,255,255,.75)!important;background:rgba(255,255,255,.09)!important}
+  .ob .sum{background:linear-gradient(135deg,rgba(60,70,230,.45),rgba(41,48,172,.25))!important;border:1px solid rgba(255,255,255,.28);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px rgba(255,255,255,.4)}
 </style>
 </head>
 <body>
@@ -447,6 +473,21 @@ if(h.life>=h.max||h.y>H*.8||h.x<-20||h.x>W+20)shoots.splice(i,1);}}
 size();if('ResizeObserver' in window)new ResizeObserver(size).observe(sc);else addEventListener('resize',size);
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(sc);
 if(!reduce)requestAnimationFrame(frame);})();
+</script>
+<script>
+(function(){
+var sel=".btn,.order",last=0;
+function upd(x,y){var bs=document.querySelectorAll(sel);for(var i=0;i<bs.length;i++){var b=bs[i],r=b.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;
+var px=(x-r.left),py=(y-r.top),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+b.style.setProperty("--mx",Math.max(-20,Math.min(r.width+20,px))+"px");b.style.setProperty("--my",Math.max(-20,Math.min(r.height+20,py))+"px");b.style.setProperty("--sh",Math.max(0,1-d/160).toFixed(2));}}
+addEventListener("pointermove",function(e){upd(e.clientX,e.clientY)},{passive:true});
+addEventListener("pointerdown",function(e){upd(e.clientX,e.clientY)},{passive:true});
+function onScroll(){var bs=document.querySelectorAll(sel),h=innerHeight;for(var i=0;i<bs.length;i++){var b=bs[i],r=b.getBoundingClientRect();if(r.bottom<0||r.top>h)continue;
+var t=(r.top+r.height/2)/h;b.style.setProperty("--mx",(t*r.width*1.2).toFixed(0)+"px");b.style.setProperty("--my",(r.height*.15).toFixed(0)+"px");b.style.setProperty("--sh",".55");}}
+var tk=false;function sc(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;onScroll()})}
+addEventListener("scroll",sc,{passive:true});var op=document.getElementById("orderPage");if(op)op.addEventListener("scroll",sc,{passive:true});
+if(window.DeviceOrientationEvent&&"ontouchstart" in window)addEventListener("deviceorientation",function(e){if(e.gamma==null)return;var bs=document.querySelectorAll(sel);var g=Math.max(-30,Math.min(30,e.gamma));for(var i=0;i<bs.length;i++){var b=bs[i];b.style.setProperty("--mx",((g+30)/60*b.offsetWidth).toFixed(0)+"px");b.style.setProperty("--sh",".5")}},{passive:true});
+})();
 </script>
 </body>
 </html>
